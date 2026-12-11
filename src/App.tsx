@@ -1,8 +1,18 @@
-
-import { useState, useEffect, useCallback, type ReactNode } from "react";
+import { useState, useEffect, useCallback } from "react";
 
 /* ============================================================
-   CONFIGURAÇÃO — edite aqui os dados da empresa (usados nas páginas)
+   MARCA — único lugar onde o nome do produto é definido
+   ============================================================ */
+const BRAND = {
+  nome: "EdifiCore",
+  parte1: "Edifi",              // wordmark em duas cores: Edifi + Core
+  parte2: "Core",
+  dominio: "edificore.com.br",  // confirme o domínio real antes de publicar
+  appHost: "app.edificore.com.br",
+};
+
+/* ============================================================
+   CONFIGURAÇÃO — dados da empresa usados nas páginas
    Itens entre [colchetes] são placeholders: preencha antes de publicar.
    Deixe whatsapp vazio ("") para esconder o canal.
    ============================================================ */
@@ -10,9 +20,9 @@ const CONFIG = {
   empresa: "Vanilla Solutions",
   razaoSocial: "[Razão social]",
   cnpj: "[CNPJ]",
-  emailContato: "contato@edificore.com.br",
-  emailSuporte: "suporte@edificore.com.br",
-  emailPrivacidade: "privacidade@edificore.com.br",
+  emailContato: `contato@${BRAND.dominio}`,
+  emailSuporte: `suporte@${BRAND.dominio}`,
+  emailPrivacidade: `privacidade@${BRAND.dominio}`,
   whatsapp: "",                 // somente dígitos com DDI. Ex.: 5551999999999
   whatsappLabel: "",            // Ex.: (51) 99999-9999
   horario: "Segunda a sexta, em horário comercial",
@@ -24,10 +34,53 @@ const CONFIG = {
 };
 
 /* ============================================================
+   ÍCONES — SVG embutido (não depende de fonte de emoji do sistema)
+   Cada ícone é uma lista de paths em grade 24x24, traço 2px.
+   ============================================================ */
+const ICONS = {
+  home: ["M3 10.5 12 3l9 7.5", "M5 9.5V21h5v-6h4v6h5V9.5"],
+  building: ["M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16", "M15 9h4a1 1 0 0 1 1 1v11", "M2 21h20", "M8 8h2", "M8 12h2", "M8 16h2"],
+  tree: ["M9 3h6v5H9z", "M3 16h6v5H3z", "M15 16h6v5h-6z", "M12 8v4", "M6 16v-4h12v4"],
+  box: ["M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z", "M12 12l8-4.5", "M12 12v9", "M12 12 4 7.5"],
+  coins: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M14.6 9.3C14.2 8.5 13.3 8 12 8c-1.5 0-2.6.8-2.6 2s1 1.7 2.6 2 2.6.8 2.6 2-1.1 2-2.6 2c-1.3 0-2.2-.5-2.6-1.3", "M12 6v2", "M12 16v2"],
+  users: ["M16 20v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1", "M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z", "M20 20v-1a4 4 0 0 0-3-3.9", "M16 4.2a3.5 3.5 0 0 1 0 6.6"],
+  user: ["M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"],
+  clip: ["M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 7"],
+  map: ["M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z", "M9 4v14", "M15 6v14"],
+  clock: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M12 7v5l3 2"],
+  card: ["M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z", "M3 10h18", "M7 15h3"],
+  truck: ["M2 6h11v10H2z", "M13 9h4l4 4v3h-8V9z", "M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", "M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"],
+  briefcase: ["M3 8h18v12H3z", "M9 8V5h6v3", "M3 13h18"],
+  calendar: ["M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z", "M4 10h16", "M8 3v4", "M16 3v4"],
+  chart: ["M3 21h18", "M6 21V11", "M12 21V4", "M18 21v-8"],
+  file: ["M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z", "M14 3v5h5", "M9 13h6", "M9 17h6"],
+  zap: ["M13 2 4 14h7l-1 8 9-12h-7l1-8z"],
+  lock: ["M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z", "M8 11V8a4 4 0 0 1 8 0v3"],
+  wrench: ["M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9l-3.8 3.8z"],
+  message: ["M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"],
+  mail: ["M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z", "M3 7l9 6 9-6"],
+  checkc: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M8 12.5l2.7 2.7L16 9.5"],
+  send: ["M21 3 3 10.5l7 3 3 7L21 3z", "M10 13.5 21 3"],
+  compass: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M15.5 8.5l-2 5-5 2 2-5 5-2z"],
+  sprout: ["M12 21v-8", "M12 13c0-4 2.5-6.5 7-6.5 0 4.5-2.5 6.5-7 6.5z", "M12 15c0-3-2-5-6-5 0 3.5 2 5 6 5z"],
+};
+
+function Icon({ name, size = 20, style = {}, className = "" }) {
+  const paths = ICONS[name] || [];
+  return (
+    <svg className={`ic ${className}`} style={style} viewBox="0 0 24 24" width={size} height={size}
+      fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      {paths.map((d, i) => <path key={i} d={d} />)}
+    </svg>
+  );
+}
+
+/* ============================================================
    CSS (escopado em .eh)
    ============================================================ */
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=account_tree,attach_file,bar_chart,bolt,build,calendar_month,chat,check_circle,construction,credit_card,description,eco,explore,group,handshake,home,inventory_2,local_shipping,lock,mail,payments,person,schedule,send,terrain&display=block');
 
 .eh { --primary:#D35400; --primary-dark:#b84a00; --accent:#FAD7A0; --secondary:#E67E22; --dark:#1C2433;
   --bg:#F4F6F8; --surface:#fff; --border:#E8ECF0; --text:#1a1a1a; --text-2:#555; --text-3:#999;
@@ -37,6 +90,9 @@ const CSS = `
 .eh section { scroll-margin-top:64px; }
 .eh a { color:inherit; }
 .eh .container { max-width:1100px; margin:0 auto; padding:0 24px; }
+.eh .ic { flex-shrink:0; display:inline-block; vertical-align:middle; }
+.eh .ms { font-family:'Material Symbols Outlined'; font-weight:normal; font-style:normal; line-height:1; letter-spacing:normal; text-transform:none; display:inline-block; white-space:nowrap; direction:ltr; -webkit-font-smoothing:antialiased; font-feature-settings:'liga'; width:1em; height:1em; overflow:hidden; flex-shrink:0; vertical-align:middle; user-select:none; }
+.eh .ic-text { display:inline-flex; align-items:center; gap:6px; }
 
 /* NAV */
 .eh .site-nav { position:fixed; top:0; left:0; right:0; z-index:100; background:rgba(28,36,51,.97); backdrop-filter:blur(12px); border-bottom:1px solid rgba(255,255,255,.06); }
@@ -61,7 +117,7 @@ const CSS = `
 .eh .hero-deco-1 { position:absolute; width:600px; height:600px; border-radius:50%; background:var(--primary); opacity:.07; top:-200px; right:-150px; }
 .eh .hero-deco-2 { position:absolute; width:400px; height:400px; border-radius:50%; background:var(--secondary); opacity:.05; bottom:-100px; left:-100px; }
 .eh .hero-top { text-align:center; max-width:720px; margin:0 auto 56px; position:relative; z-index:1; }
-.eh .hero-badge { display:inline-flex; align-items:center; gap:6px; background:rgba(211,84,0,.15); border:1px solid rgba(211,84,0,.3); color:var(--accent); padding:6px 14px; border-radius:20px; font-size:12px; font-weight:600; margin-bottom:20px; font-family:'Plus Jakarta Sans',sans-serif; }
+.eh .hero-badge { display:inline-flex; align-items:center; gap:7px; background:rgba(211,84,0,.15); border:1px solid rgba(211,84,0,.3); color:var(--accent); padding:6px 14px; border-radius:20px; font-size:12px; font-weight:600; margin-bottom:20px; font-family:'Plus Jakarta Sans',sans-serif; }
 .eh .hero-title { font-family:'Plus Jakarta Sans',sans-serif; font-size:52px; font-weight:800; color:#fff; line-height:1.12; margin-bottom:18px; }
 .eh .hero-title span { color:var(--primary); }
 .eh .hero-desc { font-size:16px; color:rgba(255,255,255,.55); line-height:1.75; margin-bottom:32px; }
@@ -83,7 +139,7 @@ const CSS = `
 .eh .browser-bar { background:#eef0f3; padding:9px 14px; display:flex; align-items:center; gap:12px; border-bottom:1px solid #e0e3e8; }
 .eh .b-dots { display:flex; gap:6px; }
 .eh .b-dot { width:9px; height:9px; border-radius:50%; display:block; }
-.eh .b-url { flex:1; max-width:360px; margin:0 auto; background:#fff; border-radius:6px; padding:4px 12px; font-size:10px; color:var(--text-3); text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.eh .b-url { flex:1; max-width:360px; margin:0 auto; background:#fff; border-radius:6px; padding:4px 12px; font-size:10px; color:var(--text-3); display:flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .eh .shot { display:flex; height:380px; background:var(--bg); text-align:left; }
 .eh .s-side { width:150px; background:var(--dark); padding:12px 8px; flex-shrink:0; display:flex; flex-direction:column; gap:2px; }
 .eh .s-logo { display:flex; align-items:center; gap:6px; padding:2px 6px 12px; font-size:12px; }
@@ -114,6 +170,7 @@ const CSS = `
 .eh .t-row.root { font-weight:700; background:#fafbfc; }
 .eh .t-row.sel { background:#fef0e6; }
 .eh .t-row .n { flex:1; min-width:0; }
+.eh .t-dot { width:5px; height:5px; border-radius:50%; background:#8a9ab5; margin:0 3px; flex-shrink:0; }
 .eh .t-kids { margin-left:18px; border-left:2px solid var(--border); padding-left:8px; }
 .eh .s-scroll { overflow-x:auto; }
 .eh .s-table { width:100%; border-collapse:collapse; font-size:9.5px; min-width:360px; }
@@ -139,7 +196,7 @@ const CSS = `
 .eh .showcase-head { text-align:center; margin-bottom:36px; }
 .eh .showcase-head .section-desc { margin:0 auto; }
 .eh .sc-tabs { display:flex; justify-content:center; gap:6px; margin-bottom:28px; flex-wrap:wrap; }
-.eh .sc-tab { padding:10px 18px; min-height:42px; border-radius:22px; border:1.5px solid var(--border); background:#fff; font-family:'Plus Jakarta Sans',sans-serif; font-size:12.5px; font-weight:700; color:var(--text-2); cursor:pointer; transition:all .15s; white-space:nowrap; }
+.eh .sc-tab { display:inline-flex; align-items:center; gap:7px; padding:10px 18px; min-height:42px; border-radius:22px; border:1.5px solid var(--border); background:#fff; font-family:'Plus Jakarta Sans',sans-serif; font-size:12.5px; font-weight:700; color:var(--text-2); cursor:pointer; transition:all .15s; white-space:nowrap; }
 .eh .sc-tab:hover { border-color:var(--primary); color:var(--primary); }
 .eh .sc-tab.active { background:var(--primary); border-color:var(--primary); color:#fff; }
 .eh .sc-stage { max-width:920px; margin:0 auto; }
@@ -153,7 +210,8 @@ const CSS = `
 .eh .feat-grid.rev { grid-template-columns:1.15fr 1fr; }
 .eh .feat-list { list-style:none; margin-top:22px; display:flex; flex-direction:column; gap:10px; }
 .eh .feat-list li { display:flex; gap:10px; font-size:14px; color:var(--text-2); line-height:1.5; }
-.eh .feat-list li::before { content:'✓'; width:20px; height:20px; border-radius:50%; background:#e8f8f0; color:var(--green); font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
+.eh .feat-list li::before { content:''; width:20px; height:20px; border-radius:50%; flex-shrink:0; margin-top:1px;
+  background:#e8f8f0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e8449' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/12px 12px no-repeat; }
 .eh .feat-grid .browser { box-shadow:0 20px 50px rgba(28,36,51,.15); }
 .eh .feat-grid .shot { height:340px; }
 
@@ -161,7 +219,7 @@ const CSS = `
 .eh .features-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:48px; }
 .eh .feat-card { background:var(--bg); border:1px solid var(--border); border-radius:16px; padding:26px; transition:all .2s; }
 .eh .feat-card:hover { border-color:var(--primary); box-shadow:0 8px 32px rgba(211,84,0,.08); transform:translateY(-3px); background:#fff; }
-.eh .feat-icon { width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:21px; margin-bottom:14px; flex-shrink:0; }
+.eh .feat-icon { width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center; margin-bottom:14px; flex-shrink:0; }
 .eh .feat-title { font-family:'Plus Jakarta Sans',sans-serif; font-size:15px; font-weight:700; margin-bottom:7px; }
 .eh .feat-desc { font-size:13px; color:var(--text-2); line-height:1.6; }
 
@@ -179,7 +237,7 @@ const CSS = `
 .eh .modules-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:44px; }
 .eh .mod-item { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:16px; display:flex; align-items:center; gap:12px; transition:all .15s; }
 .eh .mod-item:hover { background:rgba(211,84,0,.1); border-color:rgba(211,84,0,.3); }
-.eh .mod-icon { font-size:20px; }
+.eh .mod-icon { display:flex; color:var(--accent); }
 .eh .mod-name { font-size:13px; font-weight:600; color:#fff; }
 .eh .mod-sub { font-size:11px; color:rgba(255,255,255,.35); margin-top:1px; }
 
@@ -189,7 +247,7 @@ const CSS = `
 .eh .form-left { position:sticky; top:100px; }
 .eh .form-promise { display:flex; flex-direction:column; gap:14px; margin-top:30px; }
 .eh .fp-item { display:flex; gap:12px; }
-.eh .fp-icon { width:32px; height:32px; border-radius:8px; background:#fef0e6; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+.eh .fp-icon { width:34px; height:34px; border-radius:9px; background:#fef0e6; color:var(--primary); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
 .eh .fp-item strong { display:block; font-size:13px; margin-bottom:2px; }
 .eh .fp-item span { font-size:12px; color:var(--text-2); line-height:1.5; }
 .eh .form-card { border:1.5px solid var(--border); border-radius:20px; padding:34px; box-shadow:0 8px 40px rgba(0,0,0,.07); background:#fff; }
@@ -207,9 +265,9 @@ const CSS = `
 .eh .btn-submit { width:100%; padding:14px; min-height:48px; background:var(--primary); color:#fff; border:none; border-radius:10px; font-family:'Plus Jakarta Sans',sans-serif; font-size:15px; font-weight:800; cursor:pointer; }
 .eh .btn-submit:hover { background:var(--primary-dark); }
 .eh .btn-submit:disabled { opacity:.7; cursor:wait; }
-.eh .form-note { font-size:11px; color:var(--text-3); text-align:center; margin-top:12px; }
+.eh .form-note { display:flex; align-items:center; justify-content:center; gap:6px; font-size:11px; color:var(--text-3); text-align:center; margin-top:12px; }
 .eh .form-success { text-align:center; padding:40px 20px; border:1.5px solid var(--border); border-radius:20px; }
-.eh .form-success-icon { width:72px; height:72px; border-radius:50%; background:#e8f8f0; display:flex; align-items:center; justify-content:center; font-size:32px; margin:0 auto 20px; }
+.eh .form-success-icon { width:72px; height:72px; border-radius:50%; background:#e8f8f0; color:var(--green); display:flex; align-items:center; justify-content:center; margin:0 auto 20px; }
 .eh .form-success h3 { font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:800; margin-bottom:10px; }
 .eh .form-success p { font-size:13px; color:var(--text-2); line-height:1.6; }
 
@@ -246,7 +304,7 @@ const CSS = `
 .eh .channel { display:flex; gap:14px; align-items:flex-start; background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:18px; }
 .eh .ch-link { display:inline-block; margin-top:8px; font-size:13px; font-weight:700; color:var(--primary); text-decoration:none; word-break:break-all; }
 .eh .ch-link:hover { text-decoration:underline; }
-.eh .btn-line { display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:12px 22px; border-radius:10px; font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; font-weight:700; cursor:pointer; text-decoration:none; background:var(--primary); color:#fff; border:none; }
+.eh .btn-line { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:46px; padding:12px 22px; border-radius:10px; font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; font-weight:700; cursor:pointer; text-decoration:none; background:var(--primary); color:#fff; border:none; }
 .eh .btn-line:hover { background:var(--primary-dark); }
 .eh .btn-line.ghost { background:none; color:var(--text); border:1.5px solid var(--border); }
 .eh .btn-line.ghost:hover { border-color:var(--primary); color:var(--primary); }
@@ -262,7 +320,7 @@ const CSS = `
 .eh .faq-item { border:1.5px solid var(--border); border-radius:12px; background:#fff; overflow:hidden; }
 .eh .faq-item.open { border-color:var(--accent); }
 .eh .faq-q { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; text-align:left; background:none; border:none; padding:16px 18px; min-height:52px; font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; font-weight:700; color:var(--text); cursor:pointer; }
-.eh .faq-ic { width:26px; height:26px; border-radius:50%; background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:16px; color:var(--primary); flex-shrink:0; }
+.eh .faq-ic { width:26px; height:26px; border-radius:50%; background:var(--bg); display:flex; align-items:center; justify-content:center; color:var(--primary); flex-shrink:0; }
 .eh .faq-a { padding:0 18px 18px; font-size:14px; color:var(--text-2); line-height:1.75; }
 
 .eh .notice { background:#fef9e7; border:1px solid #f0d060; color:#8a6d0b; border-radius:12px; padding:14px 16px; font-size:13px; line-height:1.6; max-width:760px; margin-bottom:28px; }
@@ -377,8 +435,8 @@ const NAV_LINKS = [
 ];
 
 const SIDE_ITEMS = [
-  ["🏠", "Início"], ["🏗️", "Obras"], ["🌳", "Etapas"], ["📦", "Lançamentos"],
-  ["🏠", "Unidades"], ["👷", "Funcionários"], ["📊", "Relatórios"],
+  ["home", "Início"], ["building", "Obras"], ["tree", "Etapas"], ["box", "Lançamentos"],
+  ["home", "Unidades"], ["users", "Funcionários"], ["chart", "Relatórios"],
 ];
 
 const ETAPAS = [
@@ -399,12 +457,12 @@ const LANCAMENTOS = [
 ];
 
 const FEATURES = [
-  { icon: "🌳", bg: "#fef0e6", title: "Etapas em árvore", desc: "Organize as etapas da obra em hierarquia com sub-etapas, posição, progresso e status." },
-  { icon: "📦", bg: "#eaf3fb", title: "Controle de lançamentos", desc: "Registre materiais por obra e etapa, com fornecedor, quantidade, valor e forma de pagamento." },
-  { icon: "💰", bg: "#e8f8f0", title: "Gestão financeira", desc: "Orçamento previsto vs realizado, entradas de unidades vendidas e comissões de corretores." },
-  { icon: "👷", bg: "#fef9e7", title: "Equipe e ponto", desc: "Cadastre funcionários, registre horas por obra e etapa e controle os pagamentos." },
-  { icon: "🏠", bg: "#f5eef8", title: "Vendas e unidades", desc: "Gerencie unidades, compradores e corretores. Veja o que foi recebido e o que está em aberto." },
-  { icon: "📎", bg: "#fdecea", title: "Anexos nos registros", desc: "Notas fiscais, comprovantes e fotos anexados direto no lançamento, na obra ou na etapa." },
+  { icon: "tree", bg: "#fef0e6", fg: "#D35400", title: "Etapas em árvore", desc: "Organize as etapas da obra em hierarquia com sub-etapas, posição, progresso e status." },
+  { icon: "box", bg: "#eaf3fb", fg: "#1a6fa0", title: "Controle de lançamentos", desc: "Registre materiais por obra e etapa, com fornecedor, quantidade, valor e forma de pagamento." },
+  { icon: "coins", bg: "#e8f8f0", fg: "#1e8449", title: "Gestão financeira", desc: "Orçamento previsto vs realizado, entradas de unidades vendidas e comissões de corretores." },
+  { icon: "users", bg: "#fef9e7", fg: "#b7950b", title: "Equipe e ponto", desc: "Cadastre funcionários, registre horas por obra e etapa e controle os pagamentos." },
+  { icon: "home", bg: "#f5eef8", fg: "#6c3483", title: "Vendas e unidades", desc: "Gerencie unidades, compradores e corretores. Veja o que foi recebido e o que está em aberto." },
+  { icon: "clip", bg: "#fdecea", fg: "#c0392b", title: "Anexos nos registros", desc: "Notas fiscais, comprovantes e fotos anexados direto no lançamento, na obra ou na etapa." },
 ];
 
 const STEPS = [
@@ -415,30 +473,30 @@ const STEPS = [
 ];
 
 const MODULES = [
-  ["🏗️", "Obras", "Empreendimentos"], ["🌳", "Etapas", "Árvore hierárquica"], ["🌍", "Terrenos", "Lotes e matrículas"],
-  ["📦", "Materiais", "Catálogo e estoque"], ["💰", "Lançamentos", "Entradas por obra"], ["🏠", "Unidades", "Imóveis à venda"],
-  ["👷", "Funcionários", "Equipe de obra"], ["🕐", "Ponto", "Horas trabalhadas"], ["💳", "Pagamentos", "Folha de equipe"],
-  ["🚚", "Fornecedores", "Parceiros"], ["🤝", "Corretores", "Vendas e comissões"], ["👤", "Compradores", "Clientes"],
-  ["📅", "Agenda", "Prazos e eventos"], ["📊", "Relatórios", "PDF e Excel"],
+  ["building", "Obras", "Empreendimentos"], ["tree", "Etapas", "Árvore hierárquica"], ["map", "Terrenos", "Lotes e matrículas"],
+  ["box", "Materiais", "Catálogo e estoque"], ["coins", "Lançamentos", "Entradas por obra"], ["home", "Unidades", "Imóveis à venda"],
+  ["users", "Funcionários", "Equipe de obra"], ["clock", "Ponto", "Horas trabalhadas"], ["card", "Pagamentos", "Folha de equipe"],
+  ["truck", "Fornecedores", "Parceiros"], ["briefcase", "Corretores", "Vendas e comissões"], ["user", "Compradores", "Clientes"],
+  ["calendar", "Agenda", "Prazos e eventos"], ["chart", "Relatórios", "PDF e Excel"],
 ];
 
 const PROMISES = [
-  ["🚀", "Onboarding personalizado", "Configuramos o sistema junto com você."],
-  ["🔒", "Seus dados são seus", "Dados isolados por empresa, com sigilo total."],
-  ["🛠️", "Suporte direto", "Atendimento humano, falando com quem desenvolveu."],
-  ["💬", "Sua opinião molda o sistema", "Sugestões são bem-vindas e avaliadas com prioridade."],
+  ["zap", "Onboarding personalizado", "Configuramos o sistema junto com você."],
+  ["lock", "Seus dados são seus", "Dados isolados por empresa, com sigilo total."],
+  ["wrench", "Suporte direto", "Atendimento humano, falando com quem desenvolveu."],
+  ["message", "Sua opinião molda o sistema", "Sugestões são bem-vindas e avaliadas com prioridade."],
 ];
 
 /* ============================================================
    META POR PÁGINA (título da aba + descrição)
    ============================================================ */
 const PAGE_META = {
-  home: { title: "EdifiCore — Gestão de obras do início ao fim", desc: "EdifiCore: sistema de gestão para construtoras. Controle obras, etapas, materiais, equipes, vendas e finanças em um só lugar." },
-  sobre: { title: "Sobre — EdifiCore", desc: "Conheça o EdifiCore, o sistema de gestão de obras que reúne etapas, materiais, equipe, vendas e finanças em um só lugar." },
-  contato: { title: "Contato — EdifiCore", desc: "Fale com a equipe do EdifiCore: dúvidas, propostas e solicitação de acesso." },
-  suporte: { title: "Suporte — EdifiCore", desc: "Central de suporte do EdifiCore: como abrir um chamado e respostas para as dúvidas mais comuns." },
-  privacidade: { title: "Política de Privacidade — EdifiCore", desc: "Como o EdifiCore trata dados pessoais, conforme a LGPD." },
-  termos: { title: "Termos de Uso — EdifiCore", desc: "Condições de uso do sistema EdifiCore." },
+  home: { title: `${BRAND.nome} — Gestão de obras do início ao fim`, desc: `${BRAND.nome}: sistema de gestão para construtoras. Controle obras, etapas, materiais, equipes, vendas e finanças em um só lugar.` },
+  sobre: { title: `Sobre — ${BRAND.nome}`, desc: `Conheça o ${BRAND.nome}, o sistema de gestão de obras que reúne etapas, materiais, equipe, vendas e finanças em um só lugar.` },
+  contato: { title: `Contato — ${BRAND.nome}`, desc: `Fale com a equipe do ${BRAND.nome}: dúvidas, propostas e solicitação de acesso.` },
+  suporte: { title: `Suporte — ${BRAND.nome}`, desc: `Central de suporte do ${BRAND.nome}: como abrir um chamado e respostas para as dúvidas mais comuns.` },
+  privacidade: { title: `Política de Privacidade — ${BRAND.nome}`, desc: `Como o ${BRAND.nome} trata dados pessoais, conforme a LGPD.` },
+  termos: { title: `Termos de Uso — ${BRAND.nome}`, desc: `Condições de uso do sistema ${BRAND.nome}.` },
 };
 
 const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><polygon points="24,1 46,12 46,36 24,47 2,36 2,12" fill="#D35400"/><rect x="13" y="13" width="22" height="4" rx="2" fill="white"/><rect x="13" y="22" width="16" height="4" rx="2" fill="#FAD7A0"/><rect x="13" y="31" width="22" height="4" rx="2" fill="white"/><rect x="13" y="13" width="4" height="22" rx="2" fill="white"/></svg>`;
@@ -473,20 +531,13 @@ const LogoMark = ({ size = 32 }) => (
 );
 
 const Brand = ({ size = 18 }) => (
-  <div className="brand" style={{ fontSize: size }}><span>Edifi</span><span>Core</span></div>
+  <div className="brand" style={{ fontSize: size }}><span>{BRAND.parte1}</span><span>{BRAND.parte2}</span></div>
 );
 
 const Pill = ({ c, children }) => <span className={`pill ${c}`}>{children}</span>;
 
-interface FieldProps {
-  label: string;
-  error?: string;
-  span2?: boolean;
-  children: React.ReactNode;
-}
-
 /* Campo de formulário — definido FORA dos formulários (evita perder o foco a cada tecla) */
-function Field({ label, error, span2, children }: FieldProps) {
+function Field({ label, error = undefined, span2 = false, children }) {
   return (
     <div className={`fg2 ${span2 ? "span2" : ""}`}>
       <label className="fl2">{label}</label>
@@ -496,7 +547,6 @@ function Field({ label, error, span2, children }: FieldProps) {
   );
 }
 
-/* Hook de formulário compartilhado (solicitação de acesso e contato) */
 /* TODO: trocar por envio real (fetch POST para o seu backend). Stub para a landing funcionar sozinha. */
 async function submitLead(kind, data) {
   await new Promise((r) => setTimeout(r, 700));
@@ -505,7 +555,7 @@ async function submitLead(kind, data) {
 
 function useLeadForm(initial, validateFn, kind) {
   const [values, setValues] = useState(initial);
-  const [errors, setErrors] = useState({nome: "", email: "", empresa: "", mensagem: "", whatsapp: ""});
+  const [errors, setErrors] = useState({whatsapp: undefined, nome: undefined, email: undefined, empresa: undefined, mensagem: undefined});
   const [status, setStatus] = useState("idle"); // idle | sending | done | error
 
   const bind = (name) => ({
@@ -547,7 +597,7 @@ function BrowserFrame({ url, children }) {
           <span className="b-dot" style={{ background: "#febc2e" }} />
           <span className="b-dot" style={{ background: "#28c840" }} />
         </div>
-        <div className="b-url">🔒 {url}</div>
+        <div className="b-url"><Icon name="lock" size={9} />{url}</div>
       </div>
       {children}
     </div>
@@ -559,7 +609,7 @@ function SideNav({ active }) {
     <div className="s-side">
       <div className="s-logo"><LogoMark size={16} /><Brand size={12} /></div>
       {SIDE_ITEMS.map(([icon, label]) => (
-        <div key={label} className={`s-nav ${label === active ? "on" : ""}`}><span>{icon}</span>{label}</div>
+        <div key={label} className={`s-nav ${label === active ? "on" : ""}`}><Icon name={icon} size={12} />{label}</div>
       ))}
     </div>
   );
@@ -574,7 +624,7 @@ function ShotDash() {
   ];
   const bars = [30, 48, 66, 82, 58, 100];
   return (
-    <BrowserFrame url="app.edificore.com.br/inicio">
+    <BrowserFrame url={`${BRAND.appHost}/inicio`}>
       <div className="shot">
         <SideNav active="Início" />
         <div className="s-main">
@@ -610,17 +660,18 @@ function ShotDash() {
   );
 }
 
-function TreeRow({ n, p, c, root, sel }) {
+function TreeRow({ n, p, c, root = false, sel = false }) {
   return (
     <div className={`t-row ${root ? "root" : ""} ${sel ? "sel" : ""}`}>
-      <span>{root ? "🏗️" : "📌"}</span><span className="n">{n}</span><Pill c={c}>{p}</Pill>
+      {root ? <Icon name="building" size={11} style={{ color: "#D35400" }} /> : <span className="t-dot" />}
+      <span className="n">{n}</span><Pill c={c}>{p}</Pill>
     </div>
   );
 }
 
 function ShotEtapas() {
   return (
-    <BrowserFrame url="app.edificore.com.br/etapas">
+    <BrowserFrame url={`${BRAND.appHost}/etapas`}>
       <div className="shot">
         <SideNav active="Etapas" />
         <div className="s-main">
@@ -632,7 +683,7 @@ function ShotEtapas() {
                   <TreeRow n={e.n} p={e.p} c={e.c} root sel={e.sel} />
                   {e.kids && (
                     <div className="t-kids">
-                      {e.kids.map(([n, p, c, root, sel]) => <TreeRow key={n} n={n} p={p} c={c} root={root} sel={sel} />)}
+                      {e.kids.map(([n, p, c]) => <TreeRow key={n} n={n} p={p} c={c} />)}
                     </div>
                   )}
                 </div>
@@ -647,7 +698,7 @@ function ShotEtapas() {
 
 function ShotLanc() {
   return (
-    <BrowserFrame url="app.edificore.com.br/lancamentos">
+    <BrowserFrame url={`${BRAND.appHost}/lancamentos`}>
       <div className="shot">
         <SideNav active="Lançamentos" />
         <div className="s-main">
@@ -682,7 +733,7 @@ function ShotPdf() {
     ["Galpão Industrial Norte", "R$ 38.400"], ["Condomínio Vila Nova", "R$ 320.000"],
   ];
   return (
-    <BrowserFrame url="app.edificore.com.br/relatorios">
+    <BrowserFrame url={`${BRAND.appHost}/relatorios`}>
       <div className="shot">
         <SideNav active="Relatórios" />
         <div className="pdf-wrap">
@@ -705,10 +756,10 @@ function ShotPdf() {
 }
 
 const SHOTS = {
-  dash:   { label: "📊 Dashboard",     Comp: ShotDash,   caption: <><strong>Dashboard</strong> — o estado de todas as obras em poucos segundos.</> },
-  etapas: { label: "🌳 Etapas",        Comp: ShotEtapas, caption: <><strong>Etapas em árvore</strong> — progresso e status de cada fase da obra.</> },
-  lanc:   { label: "📦 Lançamentos",   Comp: ShotLanc,   caption: <><strong>Lançamentos</strong> — materiais por obra, etapa e fornecedor.</> },
-  pdf:    { label: "📄 Relatório PDF", Comp: ShotPdf,    caption: <><strong>Relatórios</strong> — documentos profissionais prontos para exportar.</> },
+  dash:   { icon: "chart", label: "Dashboard",     Comp: ShotDash,   caption: <><strong>Dashboard</strong> — o estado de todas as obras em poucos segundos.</> },
+  etapas: { icon: "tree",  label: "Etapas",        Comp: ShotEtapas, caption: <><strong>Etapas em árvore</strong> — progresso e status de cada fase da obra.</> },
+  lanc:   { icon: "box",   label: "Lançamentos",   Comp: ShotLanc,   caption: <><strong>Lançamentos</strong> — materiais por obra, etapa e fornecedor.</> },
+  pdf:    { icon: "file",  label: "Relatório PDF", Comp: ShotPdf,    caption: <><strong>Relatórios</strong> — documentos profissionais prontos para exportar.</> },
 };
 
 /* ============================================================
@@ -779,7 +830,7 @@ function Footer({ onGo, onPage }) {
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© 2026 edificore. Todos os direitos reservados.</span>
+          <span>© 2026 {BRAND.nome}. Todos os direitos reservados.</span>
           <span>Desenvolvido pela <em>{CONFIG.empresa}</em></span>
         </div>
       </div>
@@ -817,9 +868,9 @@ function Hero({ onGo }) {
       <div className="hero-deco-1" /><div className="hero-deco-2" />
       <div className="container">
         <div className="hero-top">
-          <div className="hero-badge">🏗️ Gestão de obras inteligente</div>
+          <div className="hero-badge"><Icon name="building" size={14} />Gestão de obras inteligente</div>
           <h1 className="hero-title">Sua obra,<br />sob <span>controle.</span></h1>
-          <p className="hero-desc">EdifiCore é o sistema completo de gestão para construtoras. Controle obras, etapas, materiais, equipes, vendas e finanças em um só lugar — do terreno à entrega.</p>
+          <p className="hero-desc">{BRAND.nome} é o sistema completo de gestão para construtoras. Controle obras, etapas, materiais, equipes, vendas e finanças em um só lugar — do terreno à entrega.</p>
           <div className="hero-actions">
             <button className="btn-hero btn-hero-primary" onClick={() => onGo("form")}>Solicitar acesso →</button>
             <button className="btn-hero btn-hero-outline" onClick={() => onGo("showcase")}>Ver o sistema por dentro</button>
@@ -827,8 +878,8 @@ function Hero({ onGo }) {
         </div>
         <div className="hero-shot-wrap">
           <ShotDash />
-          <div className="float-badge fb-1">✅ Etapa concluída · <strong style={{ color: "var(--green)" }}>Fundação</strong></div>
-          <div className="float-badge fb-2">📦 Novo lançamento · <strong style={{ color: "var(--primary)" }}>R$ 8.400</strong></div>
+          <div className="float-badge fb-1"><Icon name="checkc" size={15} style={{ color: "#1e8449" }} />Etapa concluída · <strong style={{ color: "var(--green)" }}>Fundação</strong></div>
+          <div className="float-badge fb-2"><Icon name="box" size={15} style={{ color: "#D35400" }} />Novo lançamento · <strong style={{ color: "var(--primary)" }}>R$ 8.400</strong></div>
         </div>
       </div>
     </section>
@@ -844,7 +895,7 @@ function Showcase() {
       <div className="container">
         <div className="showcase-head">
           <div className="section-tag">Veja por dentro</div>
-          <h2 className="section-title">Conheça o EdifiCore na prática</h2>
+          <h2 className="section-title">Conheça o {BRAND.nome} na prática</h2>
           <p className="section-desc">Uma interface limpa, pensada para quem vive a obra todo dia — sem planilhas e sem complicação.</p>
         </div>
         <div className="sc-tabs" role="tablist">
@@ -856,7 +907,7 @@ function Showcase() {
               className={`sc-tab ${active === key ? "active" : ""}`}
               onClick={(e) => { setActive(key); e.currentTarget.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); }}
             >
-              {s.label}
+              <Icon name={s.icon} size={15} />{s.label}
             </button>
           ))}
         </div>
@@ -897,7 +948,7 @@ function Features() {
         <div className="features-grid">
           {FEATURES.map((f) => (
             <div className="feat-card" key={f.title}>
-              <div className="feat-icon" style={{ background: f.bg }}>{f.icon}</div>
+              <div className="feat-icon" style={{ background: f.bg, color: f.fg }}><Icon name={f.icon} size={22} /></div>
               <div className="feat-title">{f.title}</div>
               <div className="feat-desc">{f.desc}</div>
             </div>
@@ -915,7 +966,7 @@ function HowItWorks() {
         <div style={{ textAlign: "center" }}>
           <div className="section-tag">Como funciona</div>
           <h2 className="section-title">Do cadastro à gestão completa</h2>
-          <p className="section-desc" style={{ margin: "0 auto" }}>Em poucos passos sua construtora já está operando no EdifiCore.</p>
+          <p className="section-desc" style={{ margin: "0 auto" }}>Em poucos passos sua construtora já está operando no {BRAND.nome}.</p>
         </div>
         <div className="steps">
           {STEPS.map((s, i) => (
@@ -940,7 +991,7 @@ function Modules() {
         <div className="modules-grid">
           {MODULES.map(([icon, name, sub]) => (
             <div className="mod-item" key={name}>
-              <span className="mod-icon">{icon}</span>
+              <span className="mod-icon"><Icon name={icon} size={22} /></span>
               <div><div className="mod-name">{name}</div><div className="mod-sub">{sub}</div></div>
             </div>
           ))}
@@ -953,7 +1004,7 @@ function Modules() {
 const ACCESS_EMPTY = { nome: "", empresa: "", email: "", whatsapp: "", cidade: "", obras: "1 obra", controle: "Planilha Excel", equipe: "1 a 5", mensagem: "" };
 
 function validateAccess(v) {
-  const e = {nome: "", empresa: "", email: "", whatsapp: ""};
+  const e = {nome : undefined, empresa: undefined, email: undefined, whatsapp: undefined};
   if (v.nome.trim().length < 3) e.nome = "Informe seu nome.";
   if (v.empresa.trim().length < 2) e.empresa = "Informe a empresa.";
   if (!isEmail(v.email)) e.email = "E-mail inválido.";
@@ -970,14 +1021,14 @@ function RequestForm() {
         <div className="form-inner">
           <div className="form-left">
             <div className="section-tag">Solicitar acesso</div>
-            <h2 className="section-title" style={{ fontSize: 32 }}>Comece a usar o EdifiCore</h2>
+            <h2 className="section-title" style={{ fontSize: 32 }}>Comece a usar o {BRAND.nome}</h2>
             <p style={{ fontSize: 14, color: "var(--text-2)", lineHeight: 1.7 }}>
               Preencha o formulário e nossa equipe entra em contato em até 24 horas para entender sua operação e configurar o sistema do jeito certo para você.
             </p>
             <div className="form-promise">
               {PROMISES.map(([icon, t, d]) => (
                 <div className="fp-item" key={t}>
-                  <div className="fp-icon">{icon}</div>
+                  <div className="fp-icon"><Icon name={icon} size={18} /></div>
                   <div><strong>{t}</strong><span>{d}</span></div>
                 </div>
               ))}
@@ -987,7 +1038,7 @@ function RequestForm() {
           <div>
             {status === "done" ? (
               <div className="form-success">
-                <div className="form-success-icon">✅</div>
+                <div className="form-success-icon"><Icon name="checkc" size={36} /></div>
                 <h3>Solicitação enviada!</h3>
                 <p>Recebemos seu contato e nossa equipe vai falar com você em até <strong>24 horas</strong> pelo WhatsApp ou e-mail informado.</p>
               </div>
@@ -1038,7 +1089,7 @@ function RequestForm() {
                 <button className="btn-submit" onClick={submit} disabled={status === "sending"}>
                   {status === "sending" ? "Enviando..." : "Quero solicitar acesso →"}
                 </button>
-                <div className="form-note">🔒 Seus dados são confidenciais. Não compartilhamos com terceiros.</div>
+                <div className="form-note"><Icon name="lock" size={12} />Seus dados são confidenciais. Não compartilhamos com terceiros.</div>
               </div>
             )}
           </div>
@@ -1094,21 +1145,11 @@ function PageHero({ crumb, title, subtitle, onPage }) {
   );
 }
 
-interface ChannelProps {
-  icon: ReactNode;
-  bg?: string;
-  title: string;
-  text: string;
-  href?: string;
-  cta?: string;
-}
-
-
-function Channel({ icon, bg, title, text, href, cta }: ChannelProps) {
+function Channel({ icon, bg, fg, title, text, href = undefined, cta = undefined }) {
   const external = href && href.startsWith("http");
   return (
     <div className="channel">
-      <div className="feat-icon" style={{ background: bg, marginBottom: 0 }}>{icon}</div>
+      <div className="feat-icon" style={{ background: bg, color: fg, marginBottom: 0 }}><Icon name={icon} size={22} /></div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div className="feat-title" style={{ marginBottom: 2 }}>{title}</div>
         <div className="feat-desc">{text}</div>
@@ -1124,10 +1165,10 @@ function Channel({ icon, bg, title, text, href, cta }: ChannelProps) {
    SOBRE
    ============================================================ */
 const VALORES = [
-  ["🧭", "#fef0e6", "Simples de usar", "Interface pensada para o dia a dia de quem está na obra e no escritório, sem exigir treinamento longo."],
-  ["🔒", "#e8f8f0", "Dados só da sua empresa", "As informações são separadas por empresa, com controle de acesso por perfil de usuário."],
-  ["🤝", "#eaf3fb", "Atendimento direto", "Você fala com quem desenvolve o sistema, sem robôs no meio do caminho."],
-  ["🌱", "#f5eef8", "Evolui com quem usa", "Sugestões dos clientes entram no planejamento e são avaliadas com prioridade."],
+  ["compass", "#fef0e6", "#D35400", "Simples de usar", "Interface pensada para o dia a dia de quem está na obra e no escritório, sem exigir treinamento longo."],
+  ["lock", "#e8f8f0", "#1e8449", "Dados só da sua empresa", "As informações são separadas por empresa, com controle de acesso por perfil de usuário."],
+  ["users", "#eaf3fb", "#1a6fa0", "Atendimento direto", "Você fala com quem desenvolve o sistema, sem robôs no meio do caminho."],
+  ["sprout", "#f5eef8", "#6c3483", "Evolui com quem usa", "Sugestões dos clientes entram no planejamento e são avaliadas com prioridade."],
 ];
 
 function SobrePage({ onPage, onGo }) {
@@ -1137,25 +1178,25 @@ function SobrePage({ onPage, onGo }) {
         crumb="Sobre"
         onPage={onPage}
         title="Gestão de obra sem depender de planilha"
-        subtitle="O EdifiCore reúne, em um só lugar, o que costuma ficar espalhado entre planilhas, cadernos e mensagens: obras, etapas, materiais, equipe, vendas e finanças."
+        subtitle={`O ${BRAND.nome} reúne, em um só lugar, o que costuma ficar espalhado entre planilhas, cadernos e mensagens: obras, etapas, materiais, equipe, vendas e finanças.`}
       />
       <div className="container page-body">
         <div className="block">
-          <h2 className="block-title">Por que o EdifiCore existe</h2>
+          <h2 className="block-title">Por que o {BRAND.nome} existe</h2>
           <p className="block-text">
             Em construtoras pequenas e médias, a informação da obra costuma estar em muitos lugares ao mesmo tempo: uma planilha para os gastos, outra para a equipe, anotações em papel e conversas de WhatsApp com fornecedores.
           </p>
           <p className="block-text">
-            O resultado é retrabalho, números que não batem e pouca visão de quanto a obra realmente está custando. O EdifiCore conecta esses dados do terreno à entrega, para que você saiba, a qualquer momento, em que ponto cada obra está.
+            O resultado é retrabalho, números que não batem e pouca visão de quanto a obra realmente está custando. O {BRAND.nome} conecta esses dados do terreno à entrega, para que você saiba, a qualquer momento, em que ponto cada obra está.
           </p>
         </div>
 
         <div className="block">
           <h2 className="block-title">O que nos guia</h2>
           <div className="cards-2">
-            {VALORES.map(([icon, bg, t, d]) => (
+            {VALORES.map(([icon, bg, fg, t, d]) => (
               <div className="feat-card" key={t}>
-                <div className="feat-icon" style={{ background: bg }}>{icon}</div>
+                <div className="feat-icon" style={{ background: bg, color: fg }}><Icon name={icon} size={22} /></div>
                 <div className="feat-title">{t}</div>
                 <div className="feat-desc">{d}</div>
               </div>
@@ -1166,7 +1207,7 @@ function SobrePage({ onPage, onGo }) {
         <div className="block">
           <h2 className="block-title">Quem está por trás</h2>
           <p className="block-text">
-            O EdifiCore é desenvolvido e mantido pela <strong>{CONFIG.empresa}</strong>, empresa de tecnologia que desenvolve software de gestão. O produto evolui a partir do uso real: o que os clientes pedem e o que a rotina da obra mostra que falta.
+            O {BRAND.nome} é desenvolvido e mantido pela <strong>{CONFIG.empresa}</strong>, empresa de tecnologia que desenvolve software de gestão. O produto evolui a partir do uso real: o que os clientes pedem e o que a rotina da obra mostra que falta.
           </p>
         </div>
 
@@ -1192,7 +1233,7 @@ const ASSUNTOS = ["Quero conhecer o sistema", "Planos e valores", "Parceria", "I
 const CONTACT_EMPTY = { nome: "", email: "", empresa: "", assunto: ASSUNTOS[0], mensagem: "" };
 
 function validateContact(v) {
-  const e = {nome: "", email: "", mensagem: ""};
+  const e = {nome: undefined, email: undefined, mensagem: undefined};
   if (v.nome.trim().length < 3) e.nome = "Informe seu nome.";
   if (!isEmail(v.email)) e.email = "E-mail inválido.";
   if (v.mensagem.trim().length < 10) e.mensagem = "Escreva ao menos algumas palavras.";
@@ -1205,7 +1246,7 @@ function ContactForm() {
   if (status === "done") {
     return (
       <div className="form-success">
-        <div className="form-success-icon">✅</div>
+        <div className="form-success-icon"><Icon name="checkc" size={36} /></div>
         <h3>Mensagem enviada!</h3>
         <p>Obrigado pelo contato. Respondemos em até <strong>{CONFIG.prazoContato}</strong> pelo e-mail informado.</p>
       </div>
@@ -1239,7 +1280,7 @@ function ContactForm() {
       <button className="btn-submit" onClick={submit} disabled={status === "sending"}>
         {status === "sending" ? "Enviando..." : "Enviar mensagem →"}
       </button>
-      <div className="form-note">🔒 Usamos seus dados apenas para responder ao contato. Veja a Política de Privacidade.</div>
+      <div className="form-note"><Icon name="lock" size={12} />Usamos seus dados apenas para responder ao contato. Veja a Política de Privacidade.</div>
     </div>
   );
 }
@@ -1256,13 +1297,13 @@ function ContatoPage({ onPage }) {
       <div className="container page-body">
         <div className="split-2">
           <div className="channels">
-            <Channel icon="✉️" bg="#eaf3fb" title="E-mail" text="Para dúvidas gerais, propostas e parcerias." href={`mailto:${CONFIG.emailContato}`} cta={CONFIG.emailContato} />
+            <Channel icon="mail" bg="#eaf3fb" fg="#1a6fa0" title="E-mail" text="Para dúvidas gerais, propostas e parcerias." href={`mailto:${CONFIG.emailContato}`} cta={CONFIG.emailContato} />
             {CONFIG.whatsapp && (
-              <Channel icon="💬" bg="#e8f8f0" title="WhatsApp" text="Atendimento rápido para quem quer conhecer o sistema." href={`https://wa.me/${CONFIG.whatsapp}`} cta={CONFIG.whatsappLabel || "Abrir conversa"} />
+              <Channel icon="message" bg="#e8f8f0" fg="#1e8449" title="WhatsApp" text="Atendimento rápido para quem quer conhecer o sistema." href={`https://wa.me/${CONFIG.whatsapp}`} cta={CONFIG.whatsappLabel || "Abrir conversa"} />
             )}
-            <Channel icon="🕘" bg="#fef9e7" title="Horário de atendimento" text={CONFIG.horario} />
+            <Channel icon="clock" bg="#fef9e7" fg="#b7950b" title="Horário de atendimento" text={CONFIG.horario} />
             <div className="channel" style={{ background: "#fef0e6", borderColor: "var(--accent)" }}>
-              <div className="feat-icon" style={{ background: "#fff", marginBottom: 0 }}>🛠️</div>
+              <div className="feat-icon" style={{ background: "#fff", color: "#D35400", marginBottom: 0 }}><Icon name="wrench" size={22} /></div>
               <div style={{ flex: 1 }}>
                 <div className="feat-title" style={{ marginBottom: 2 }}>Já é cliente?</div>
                 <div className="feat-desc">Para problemas no sistema, use a página de Suporte: lá você encontra as respostas mais comuns e como abrir um chamado.</div>
@@ -1309,39 +1350,39 @@ function Faq({ items }) {
 }
 
 function SuportePage({ onPage }) {
-  const assunto = encodeURIComponent("Suporte EdifiCore — [descreva o problema]");
+  const assunto = encodeURIComponent(`Suporte ${BRAND.nome} — [descreva o problema]`);
   return (
     <>
       <PageHero
         crumb="Suporte"
         onPage={onPage}
         title="Central de suporte"
-        subtitle="Ajuda para quem já usa o EdifiCore: respostas rápidas e o caminho para abrir um chamado."
+        subtitle={`Ajuda para quem já usa o ${BRAND.nome}: respostas rápidas e o caminho para abrir um chamado.`}
       />
       <div className="container page-body">
         <div className="block">
           <h2 className="block-title">Como abrir um chamado</h2>
           <div className="cards-3">
             <div className="feat-card">
-              <div className="feat-icon" style={{ background: "#fef0e6" }}>📝</div>
+              <div className="feat-icon" style={{ background: "#fef0e6", color: "#D35400" }}><Icon name="file" size={22} /></div>
               <div className="feat-title">1. Reúna as informações</div>
               <div className="feat-desc">Nome da empresa, seu login, a tela onde aconteceu, o horário, o que você esperava e o que aconteceu. Um print ajuda muito.</div>
             </div>
             <div className="feat-card">
-              <div className="feat-icon" style={{ background: "#eaf3fb" }}>📨</div>
+              <div className="feat-icon" style={{ background: "#eaf3fb", color: "#1a6fa0" }}><Icon name="send" size={22} /></div>
               <div className="feat-title">2. Envie pelo canal</div>
               <div className="feat-desc">Mande por e-mail{CONFIG.whatsapp ? " ou WhatsApp" : ""}. Se a tela mostrou um código de referência de erro, inclua na mensagem.</div>
             </div>
             <div className="feat-card">
-              <div className="feat-icon" style={{ background: "#e8f8f0" }}>✅</div>
+              <div className="feat-icon" style={{ background: "#e8f8f0", color: "#1e8449" }}><Icon name="checkc" size={22} /></div>
               <div className="feat-title">3. Acompanhe a resposta</div>
               <div className="feat-desc">Respondemos em até {CONFIG.prazoSuporte}. Casos que impedem o uso do sistema têm prioridade.</div>
             </div>
           </div>
           <div className="btn-row">
-            <a className="btn-line" href={`mailto:${CONFIG.emailSuporte}?subject=${assunto}`}>✉️ Enviar e-mail ao suporte</a>
+            <a className="btn-line" href={`mailto:${CONFIG.emailSuporte}?subject=${assunto}`}><Icon name="mail" size={17} />Enviar e-mail ao suporte</a>
             {CONFIG.whatsapp && (
-              <a className="btn-line ghost" href={`https://wa.me/${CONFIG.whatsapp}`} target="_blank" rel="noreferrer">💬 Falar no WhatsApp</a>
+              <a className="btn-line ghost" href={`https://wa.me/${CONFIG.whatsapp}`} target="_blank" rel="noreferrer"><Icon name="message" size={17} />Falar no WhatsApp</a>
             )}
           </div>
           <p className="block-text" style={{ marginTop: 14, fontSize: 13, color: "var(--text-3)" }}>
@@ -1400,7 +1441,7 @@ function LegalPage({ crumb, title, subtitle, sections, onPage }) {
 
 const PRIVACIDADE = [
   { h: "1. Quem somos", p: [
-    `Esta Política explica como o EdifiCore trata dados pessoais, em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, LGPD). O EdifiCore é operado por ${CONFIG.empresa} (${CONFIG.razaoSocial}, CNPJ ${CONFIG.cnpj}).`,
+    `Esta Política explica como o ${BRAND.nome} trata dados pessoais, em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, LGPD). O ${BRAND.nome} é operado por ${CONFIG.empresa} (${CONFIG.razaoSocial}, CNPJ ${CONFIG.cnpj}).`,
     `Encarregado pelo tratamento de dados pessoais: ${CONFIG.empresa}, contato em ${CONFIG.emailPrivacidade}.`,
   ] },
   { h: "2. Dados que coletamos", p: ["Coletamos apenas o necessário para as finalidades descritas abaixo:"], ul: [
@@ -1425,7 +1466,7 @@ const PRIVACIDADE = [
     "Este site carrega fontes tipográficas do Google Fonts. Ao fazer isso, o seu navegador pode enviar o endereço IP aos servidores do Google.",
   ] },
   { h: "6. Cookies", p: [
-    "Este site institucional não utiliza cookies de publicidade ou de rastreamento [revisar caso ferramentas de análise sejam adicionadas]. O sistema EdifiCore utiliza cookies de sessão estritamente necessários para manter você autenticado.",
+    `Este site institucional não utiliza cookies de publicidade ou de rastreamento [revisar caso ferramentas de análise sejam adicionadas]. O sistema ${BRAND.nome} utiliza cookies de sessão estritamente necessários para manter você autenticado.`,
   ] },
   { h: "7. Por quanto tempo guardamos os dados", p: [
     "Mantemos os dados pelo tempo necessário para cumprir as finalidades acima, o contrato e prazos legais. Contatos que não resultarem em contratação são mantidos por [prazo]. Registros de auditoria são mantidos por [prazo]. Após o encerramento do contrato, os dados da empresa cliente ficam disponíveis para exportação por [prazo] e, depois disso, são eliminados, salvo obrigação legal de guarda.",
@@ -1448,7 +1489,7 @@ const PRIVACIDADE = [
     "Caso algum prestador de serviço armazene ou processe dados fora do Brasil, a transferência será feita com as garantias exigidas pela LGPD [revisar conforme os provedores utilizados].",
   ] },
   { h: "11. Crianças e adolescentes", p: [
-    "O EdifiCore é destinado a empresas e profissionais. Não coletamos intencionalmente dados de crianças e adolescentes.",
+    `O ${BRAND.nome} é destinado a empresas e profissionais. Não coletamos intencionalmente dados de crianças e adolescentes.`,
   ] },
   { h: "12. Alterações desta Política", p: [
     "Podemos atualizar esta Política periodicamente. A data da última atualização aparece no topo da página; mudanças relevantes serão comunicadas pelos canais adequados.",
@@ -1458,7 +1499,7 @@ const PRIVACIDADE = [
 
 const TERMOS = [
   { h: "1. Aceitação e objeto", p: [
-    `Estes Termos de Uso regulam o acesso e a utilização do sistema EdifiCore (o “Sistema”), software de gestão para construtoras fornecido por ${CONFIG.empresa} (${CONFIG.razaoSocial}, CNPJ ${CONFIG.cnpj}). Ao utilizar o Sistema, a empresa contratante e seus usuários declaram ter lido e aceito estes Termos e a Política de Privacidade.`,
+    `Estes Termos de Uso regulam o acesso e a utilização do sistema ${BRAND.nome} (o “Sistema”), software de gestão para construtoras fornecido por ${CONFIG.empresa} (${CONFIG.razaoSocial}, CNPJ ${CONFIG.cnpj}). Ao utilizar o Sistema, a empresa contratante e seus usuários declaram ter lido e aceito estes Termos e a Política de Privacidade.`,
   ] },
   { h: "2. Definições", ul: [
     "Cliente: a empresa que contrata o Sistema.",
@@ -1501,7 +1542,7 @@ const TERMOS = [
   ] },
   { h: "12. Limitação de responsabilidade", p: [
     "O Sistema é uma ferramenta de apoio à gestão. A conferência das informações lançadas (valores, prazos, quantidades, documentos) e o cumprimento de obrigações fiscais, contábeis, trabalhistas e técnicas continuam sendo responsabilidade do Cliente.",
-    "Na medida permitida pela lei, a responsabilidade de " + CONFIG.empresa + " por danos decorrentes do uso do Sistema fica limitada ao valor pago pelo Cliente nos [12] meses anteriores ao evento, não respondendo por lucros cessantes ou danos indiretos [revisar com assessoria jurídica].",
+    `Na medida permitida pela lei, a responsabilidade de ${CONFIG.empresa} por danos decorrentes do uso do Sistema fica limitada ao valor pago pelo Cliente nos [12] meses anteriores ao evento, não respondendo por lucros cessantes ou danos indiretos [revisar com assessoria jurídica].`,
   ] },
   { h: "13. Alterações destes Termos", p: [
     "Podemos atualizar estes Termos. Mudanças relevantes serão comunicadas com antecedência razoável. O uso continuado do Sistema após a vigência da nova versão indica concordância.",
@@ -1551,10 +1592,10 @@ export default function EdifiCoreLanding() {
       {page === "contato" && <ContatoPage onPage={goPage} />}
       {page === "suporte" && <SuportePage onPage={goPage} />}
       {page === "privacidade" && (
-        <LegalPage crumb="Privacidade" title="Política de Privacidade" subtitle="Como o EdifiCore trata dados pessoais, conforme a LGPD." sections={PRIVACIDADE} onPage={goPage} />
+        <LegalPage crumb="Privacidade" title="Política de Privacidade" subtitle={`Como o ${BRAND.nome} trata dados pessoais, conforme a LGPD.`} sections={PRIVACIDADE} onPage={goPage} />
       )}
       {page === "termos" && (
-        <LegalPage crumb="Termos de uso" title="Termos de Uso" subtitle="Condições para o uso do sistema EdifiCore." sections={TERMOS} onPage={goPage} />
+        <LegalPage crumb="Termos de uso" title="Termos de Uso" subtitle={`Condições para o uso do sistema ${BRAND.nome}.`} sections={TERMOS} onPage={goPage} />
       )}
 
       <Footer onGo={goSection} onPage={goPage} />
