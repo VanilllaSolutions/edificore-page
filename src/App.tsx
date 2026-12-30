@@ -549,7 +549,15 @@ function Field({ label, error = undefined, span2 = false, children }) {
 
 /* TODO: trocar por envio real (fetch POST para o seu backend). Stub para a landing funcionar sozinha. */
 async function submitLead(kind, data) {
-  await new Promise((r) => setTimeout(r, 700));
+  const resp = await fetch("/api/lead", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ kind, data }),
+  });
+  const json = await resp.json().catch(() => ({}));
+  if (!resp.ok || !json.ok) {
+    throw new Error(json.error || "Falha no envio.");
+  }
   return { ok: true, kind, data };
 }
 
