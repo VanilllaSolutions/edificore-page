@@ -7,7 +7,7 @@ const BRAND = {
   nome: "EdifiCore",
   parte1: "Edifi",              // wordmark em duas cores: Edifi + Core
   parte2: "Core",
-  dominio: "edificore.com.br",  // confirme o domínio real antes de publicar
+  dominio: "vanillasolutions.com.br",  // confirme o domínio real antes de publicar
   appHost: "app.edificore.com.br",
 };
 
@@ -18,19 +18,19 @@ const BRAND = {
    ============================================================ */
 const CONFIG = {
   empresa: "Vanilla Solutions",
-  razaoSocial: "[Razão social]",
-  cnpj: "[CNPJ]",
+  razaoSocial: "[Razão social — preencher quando o CNPJ abrir]",
+  cnpj: "[CNPJ — preencher quando abrir]",
   emailContato: `contato@${BRAND.dominio}`,
   emailSuporte: `suporte@${BRAND.dominio}`,
-  emailPrivacidade: `privacidade@${BRAND.dominio}`,
+  emailPrivacidade: "contato@vanillasolutions.com.br",
   whatsapp: "",                 // somente dígitos com DDI. Ex.: 5551999999999
   whatsappLabel: "",            // Ex.: (51) 99999-9999
   horario: "Segunda a sexta, em horário comercial",
   prazoContato: "24 horas",
   prazoSuporte: "1 dia útil",
-  foro: "[Comarca/UF]",
-  atualizadoEm: "[data da publicação]",
-  mostrarAvisoRevisao: true,    // avisa nas páginas jurídicas que o texto ainda precisa de revisão
+  foro: "Lajeado/RS",
+  atualizadoEm: "29 de dezembro de 2026",
+  mostrarAvisoRevisao: false,    // desligar quando razão social/CNPJ forem preenchidos e o texto passar por revisão
 };
 
 /* ============================================================
@@ -1449,7 +1449,7 @@ function LegalPage({ crumb, title, subtitle, sections, onPage }) {
 
 const PRIVACIDADE = [
   { h: "1. Quem somos", p: [
-    `Esta Política explica como o ${BRAND.nome} trata dados pessoais, em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, LGPD). O ${BRAND.nome} é operado por ${CONFIG.empresa} (${CONFIG.razaoSocial}, CNPJ ${CONFIG.cnpj}).`,
+    `Esta Política explica como o ${BRAND.nome} trata dados pessoais, em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, LGPD). O ${BRAND.nome} é operado por ${CONFIG.empresa}.`,
     `Encarregado pelo tratamento de dados pessoais: ${CONFIG.empresa}, contato em ${CONFIG.emailPrivacidade}.`,
   ] },
   { h: "2. Dados que coletamos", p: ["Coletamos apenas o necessário para as finalidades descritas abaixo:"], ul: [
@@ -1474,10 +1474,10 @@ const PRIVACIDADE = [
     "Este site carrega fontes tipográficas do Google Fonts. Ao fazer isso, o seu navegador pode enviar o endereço IP aos servidores do Google.",
   ] },
   { h: "6. Cookies", p: [
-    `Este site institucional não utiliza cookies de publicidade ou de rastreamento [revisar caso ferramentas de análise sejam adicionadas]. O sistema ${BRAND.nome} utiliza cookies de sessão estritamente necessários para manter você autenticado.`,
+    `Este site institucional não utiliza cookies de publicidade ou de rastreamento. O sistema ${BRAND.nome} utiliza cookies de sessão estritamente necessários para manter você autenticado.`,
   ] },
   { h: "7. Por quanto tempo guardamos os dados", p: [
-    "Mantemos os dados pelo tempo necessário para cumprir as finalidades acima, o contrato e prazos legais. Contatos que não resultarem em contratação são mantidos por [prazo]. Registros de auditoria são mantidos por [prazo]. Após o encerramento do contrato, os dados da empresa cliente ficam disponíveis para exportação por [prazo] e, depois disso, são eliminados, salvo obrigação legal de guarda.",
+    "Mantemos os dados pelo tempo necessário para cumprir as finalidades acima, o contrato e prazos legais. Contatos que não resultarem em contratação são mantidos por até 12 meses. Registros de auditoria são mantidos por 12 meses para eventos de autenticação e por 24 meses para os demais registros. Após o encerramento do contrato, os dados da empresa cliente ficam disponíveis para exportação por 60 dias e, depois disso, são eliminados, salvo obrigação legal de guarda.",
   ] },
   { h: "8. Segurança", p: [
     "Adotamos medidas técnicas e administrativas para proteger os dados contra acessos não autorizados, perda e alteração, como conexão criptografada (HTTPS), controle de acesso por perfil, separação dos dados por empresa, registros de auditoria e rotinas de backup. Nenhum sistema é totalmente imune a incidentes; em caso de incidente com risco relevante, comunicaremos os envolvidos e a ANPD nos termos da lei.",
@@ -1494,7 +1494,7 @@ const PRIVACIDADE = [
     `Para exercer seus direitos, escreva para ${CONFIG.emailPrivacidade}. Podemos pedir informações para confirmar a sua identidade. Se você tiver uma reclamação, também pode procurar a Autoridade Nacional de Proteção de Dados (ANPD).`,
   ] },
   { h: "10. Transferência internacional", p: [
-    "Caso algum prestador de serviço armazene ou processe dados fora do Brasil, a transferência será feita com as garantias exigidas pela LGPD [revisar conforme os provedores utilizados].",
+    "Utilizamos prestadores de infraestrutura e de envio de e-mail que podem armazenar ou processar dados fora do Brasil. Nesses casos, a transferência é feita com as garantias exigidas pela LGPD, e os dados são tratados apenas para as finalidades descritas nesta Política.",
   ] },
   { h: "11. Crianças e adolescentes", p: [
     `O ${BRAND.nome} é destinado a empresas e profissionais. Não coletamos intencionalmente dados de crianças e adolescentes.`,
@@ -1507,7 +1507,7 @@ const PRIVACIDADE = [
 
 const TERMOS = [
   { h: "1. Aceitação e objeto", p: [
-    `Estes Termos de Uso regulam o acesso e a utilização do sistema ${BRAND.nome} (o “Sistema”), software de gestão para construtoras fornecido por ${CONFIG.empresa} (${CONFIG.razaoSocial}, CNPJ ${CONFIG.cnpj}). Ao utilizar o Sistema, a empresa contratante e seus usuários declaram ter lido e aceito estes Termos e a Política de Privacidade.`,
+    `Estes Termos de Uso regulam o acesso e a utilização do sistema ${BRAND.nome} (o “Sistema”), software de gestão para construtoras fornecido por ${CONFIG.empresa}. Ao utilizar o Sistema, a empresa contratante e seus usuários declaram ter lido e aceito estes Termos e a Política de Privacidade.`,
   ] },
   { h: "2. Definições", ul: [
     "Cliente: a empresa que contrata o Sistema.",
@@ -1546,11 +1546,11 @@ const TERMOS = [
     "Os valores, a periodicidade e as formas de pagamento seguem o que foi contratado. O atraso pode resultar em suspensão do acesso após aviso prévio e período de carência definidos em contrato.",
   ] },
   { h: "11. Suspensão e encerramento", p: [
-    "O acesso pode ser suspenso em caso de inadimplência ou violação destes Termos. O Cliente pode encerrar o contrato conforme as condições contratadas. Encerrado o contrato, os dados do Cliente ficam disponíveis para exportação por [prazo] e, depois, são eliminados, salvo obrigação legal de guarda.",
+    "O acesso pode ser suspenso em caso de inadimplência ou violação destes Termos. O Cliente pode encerrar o contrato conforme as condições contratadas. Encerrado o contrato, os dados do Cliente ficam disponíveis para exportação por 60 dias e, depois, são eliminados, salvo obrigação legal de guarda.",
   ] },
   { h: "12. Limitação de responsabilidade", p: [
     "O Sistema é uma ferramenta de apoio à gestão. A conferência das informações lançadas (valores, prazos, quantidades, documentos) e o cumprimento de obrigações fiscais, contábeis, trabalhistas e técnicas continuam sendo responsabilidade do Cliente.",
-    `Na medida permitida pela lei, a responsabilidade de ${CONFIG.empresa} por danos decorrentes do uso do Sistema fica limitada ao valor pago pelo Cliente nos [12] meses anteriores ao evento, não respondendo por lucros cessantes ou danos indiretos [revisar com assessoria jurídica].`,
+    `Na medida permitida pela lei, a responsabilidade de ${CONFIG.empresa} por danos decorrentes do uso do Sistema fica limitada ao valor pago pelo Cliente nos 12 meses anteriores ao evento, não respondendo por lucros cessantes ou danos indiretos.`,
   ] },
   { h: "13. Alterações destes Termos", p: [
     "Podemos atualizar estes Termos. Mudanças relevantes serão comunicadas com antecedência razoável. O uso continuado do Sistema após a vigência da nova versão indica concordância.",
