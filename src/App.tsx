@@ -578,7 +578,7 @@ function useLeadForm(initial, validateFn, kind) {
   const submit = async () => {
     const e = validateFn(values);
     setErrors(e);
-    if (Object.keys(e).length) return;
+    if (Object.values(e).some(Boolean)) return;
     setStatus("sending");
     try {
       const res = await submitLead(kind, values);
