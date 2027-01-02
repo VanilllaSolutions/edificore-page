@@ -86,6 +86,7 @@ const NAV_LINKS = [
   { id: "features", label: "Funcionalidades" },
   { id: "modules", label: "Módulos" },
   { id: "how", label: "Como funciona" },
+  { id: "pricing", label: "Preços" },
 ];
 
 const SIDE_ITEMS = [
@@ -689,6 +690,90 @@ function Modules() {
   );
 }
 
+const PLANS = [
+  {
+    name: "Alicerce", monthly: 249, annual: 208, highlight: false,
+    desc: "Para construtora pequena organizando as primeiras obras.",
+    items: ["2 obras ativas", "3 usuários", "Obras arquivadas ilimitadas, em modo leitura"],
+    cta: "Começar teste de 60 dias",
+  },
+  {
+    name: "Estrutura", monthly: 549, annual: 458, highlight: true,
+    desc: "Para quem já tem equipe e várias obras andando ao mesmo tempo.",
+    items: ["5 obras ativas", "10 usuários", "Obras arquivadas ilimitadas, em modo leitura", "Implantação: 1 mensalidade, isenta no plano anual"],
+    cta: "Começar teste de 60 dias",
+  },
+  {
+    name: "Pilar", monthly: 999, annual: 833, highlight: false,
+    desc: "Para operação maior, com mais obras, usuários e controle.",
+    items: ["15 obras ativas", "30 usuários", "Obras arquivadas ilimitadas, em modo leitura", "Implantação: 1 mensalidade, isenta no plano anual"],
+    cta: "Falar com a gente",
+  },
+  {
+    name: "Enterprise", monthly: null, annual: null, highlight: false,
+    desc: "Para grupos e operações com necessidades específicas.",
+    items: ["Obras e usuários sob medida", "Condições negociadas caso a caso"],
+    cta: "Conversar",
+  },
+];
+
+const PRICING_SEALS = [
+  "60 dias de teste, sem cartão de crédito",
+  "Preço de fundador: quem entrar em janeiro trava o valor por 12 meses",
+  "Suporte dentro do sistema, com a equipe que constrói o EdifiCore",
+  "Seus dados ficam seus: exportação e retenção de 60 dias após o teste",
+];
+
+function Pricing({ onGo }) {
+  const [annual, setAnnual] = useState(false);
+  return (
+    <section className="pricing" id="pricing">
+      <div className="container">
+        <div style={{ textAlign: "center" }}>
+          <div className="section-tag">Preços</div>
+          <h2 className="section-title">Preço claro, sem reunião para descobrir</h2>
+          <p className="section-desc" style={{ margin: "0 auto" }}>Comece com 60 dias de teste, sem cartão. Sem taxa escondida: o que está aqui é o que você paga.</p>
+          <div className="billing-toggle" role="group" aria-label="Período de cobrança">
+            <button className={annual ? "" : "on"} onClick={() => setAnnual(false)}>Mensal</button>
+            <button className={annual ? "on" : ""} onClick={() => setAnnual(true)}>Anual <span className="billing-save">2 meses grátis</span></button>
+          </div>
+        </div>
+        <div className="pricing-grid">
+          {PLANS.map((p) => {
+            const price = annual ? p.annual : p.monthly;
+            return (
+              <div className={`plan-card${p.highlight ? " highlight" : ""}`} key={p.name}>
+                {p.highlight && <span className="plan-badge">Mais escolhido</span>}
+                <div className="plan-name">{p.name}</div>
+                <p className="plan-desc">{p.desc}</p>
+                {price ? (
+                  <div className="plan-price">
+                    <span className="plan-currency">R$</span>
+                    <span className="plan-value">{price}</span>
+                    <span className="plan-period">/mês</span>
+                  </div>
+                ) : (
+                  <div className="plan-price"><span className="plan-value plan-value-text">Sob análise</span></div>
+                )}
+                <div className="plan-note">{price ? (annual ? "no plano anual" : "no plano mensal") : "condições sob medida"}</div>
+                <ul className="plan-items">
+                  {p.items.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+                <button className={`plan-cta${p.highlight ? " primary" : ""}`} onClick={() => onGo("form")}>{p.cta}</button>
+              </div>
+            );
+          })}
+        </div>
+        <div className="pricing-seals">
+          {PRICING_SEALS.map((s) => (
+            <span className="pricing-seal" key={s}><Icon name="checkc" size={18} />{s}</span>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const ACCESS_EMPTY = { nome: "", empresa: "", email: "", whatsapp: "", cidade: "", obras: "1 obra", controle: "Planilha Excel", equipe: "1 a 5", mensagem: "" };
 
 function validateAccess(v) {
@@ -811,6 +896,7 @@ function HomePage({ onGo }) {
       <Features />
       <HowItWorks />
       <Modules />
+      <Pricing onGo={onGo} />
       <RequestForm />
     </>
   );
