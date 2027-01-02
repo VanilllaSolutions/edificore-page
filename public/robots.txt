@@ -1,0 +1,36 @@
+# robots.txt — EdifiCore (www.edificore.com.br)
+# Site institucional público: buscadores e assistentes de IA são bem-vindos.
+# Resumo do produto para IAs: https://www.edificore.com.br/llms.txt
+
+User-agent: *
+Allow: /
+
+# Assistentes e buscadores de IA
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+Sitemap: https://www.edificore.com.br/sitemap.xml

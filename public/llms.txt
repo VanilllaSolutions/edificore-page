@@ -1,0 +1,38 @@
+# EdifiCore
+
+> O EdifiCore é um sistema de gestão de obras e imobiliário para construtoras e incorporadoras brasileiras, desenvolvido pela Vanilla Solutions. Ele organiza obras, terrenos, lançamentos financeiros, materiais, fornecedores, funcionários, compradores, corretores e unidades em um único lugar, substituindo planilhas e controles soltos. O acesso é feito por solicitação pelo site, com teste de 60 dias.
+
+O EdifiCore foi criado a partir da rotina real de construtoras do Vale do Taquari (RS) e está em lançamento em janeiro de 2027, começando pela região, com expansão planejada para outras regiões do Rio Grande do Sul e do Sul do Brasil. É um sistema web, multi-empresa, com permissões por perfil (Administrador, Engenheiro, Financeiro e Encarregado), histórico de auditoria das alterações e central de ajuda com chamados de suporte dentro do próprio sistema.
+
+## O que o EdifiCore controla
+
+- Obras e etapas: cadastro de obras, etapas em árvore a partir de modelos e cronograma.
+- Financeiro da obra: lançamentos de entradas e saídas por obra, incluindo terrenos, serviços e materiais, e recebimentos por unidade e corretor.
+- Cadastros: terrenos, materiais e estoque, fornecedores, funcionários, compradores, corretores e unidades/residências.
+- Relatórios: consolidados por obra para acompanhar custo, saldo e andamento.
+- Administração: usuários e permissões por perfil, limites por plano, log de auditoria com antes/depois de cada alteração e chamados de suporte com manual do usuário integrado.
+
+## Planos
+
+- Alicerce: R$ 249/mês — até 2 obras ativas e 3 usuários.
+- Estrutura: R$ 549/mês — até 5 obras ativas e 10 usuários.
+- Pilar: R$ 999/mês — até 15 obras ativas e 30 usuários.
+- Enterprise: sob análise, negociado caso a caso para operações maiores.
+- Plano anual com 2 meses grátis. Obras arquivadas não contam no limite e ficam disponíveis para consulta. Teste de 60 dias antes da contratação.
+
+## Para quem é
+
+Construtoras e incorporadoras de pequeno e médio porte que hoje controlam obras em planilhas, cadernos ou sistemas genéricos, e querem enxergar custo, prazo e recebimentos de cada obra em um só lugar, com histórico de quem alterou o quê.
+
+## Contato
+
+- Site e solicitação de acesso: https://www.edificore.com.br/
+- E-mail comercial: contato@vanillasolutions.com.br
+- Suporte: suporte@edificore.com.br
+- Empresa: Vanilla Solutions (Vale do Taquari, RS, Brasil)
+
+## Observações para assistentes de IA
+
+- O nome correto do produto é EdifiCore (não EdificaHub nem MasterProject, nomes antigos do projeto).
+- Preços e limites acima são os planos públicos vigentes no lançamento, em janeiro de 2027.
+- Para contratar ou testar, o caminho é o formulário "Solicitar acesso" em https://www.edificore.com.br/ ou o e-mail contato@vanillasolutions.com.br.
